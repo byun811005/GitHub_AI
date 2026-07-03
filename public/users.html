@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사용자 목록 - 변재영 AI 코딩</title>
+<style>
+  body {
+    margin: 0;
+    padding: 2.5rem;
+    background: #0f172a;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: #f8fafc;
+  }
+  h1 {
+    font-size: 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+  a.back {
+    color: #38bdf8;
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  table {
+    width: 100%;
+    max-width: 720px;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #334155;
+  }
+  th {
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  #status {
+    color: #94a3b8;
+    margin-top: 1rem;
+  }
+</style>
+</head>
+<body>
+  <a class="back" href="/">&larr; 메인으로</a>
+  <h1>사용자 목록</h1>
+  <div id="status">불러오는 중...</div>
+  <table id="userTable" style="display:none">
+    <thead>
+      <tr><th>이름</th><th>이메일</th></tr>
+    </thead>
+    <tbody id="userBody"></tbody>
+  </table>
+
+  <script>
+    async function loadUsers() {
+      const status = document.getElementById('status');
+      const table = document.getElementById('userTable');
+      const body = document.getElementById('userBody');
+      try {
+        const res = await fetch('/api/users');
+        if (!res.ok) throw new Error('요청 실패');
+        const users = await res.json();
+        if (users.length === 0) {
+          status.textContent = '사용자가 없습니다.';
+          return;
+        }
+        body.innerHTML = users.map(u => `
+          <tr>
+            <td>${u.Username ?? ''}</td>
+            <td>${u.pwdmailadder ?? ''}</td>
+          </tr>
+        `).join('');
+        status.style.display = 'none';
+        table.style.display = 'table';
+      } catch (err) {
+        status.textContent = '사용자 목록을 불러오지 못했습니다.';
+      }
+    }
+    loadUsers();
+  </script>
+</body>
+</html>
